@@ -12,10 +12,10 @@ CLAUDE.md と docs/01-schema-draft.md を読んでから作業して。
 
 このプロジェクトの開発環境をセットアップしたい。
 - devDependencies: typescript, tsx, vitest, papaparse, @types/papaparse, eslint（最小構成）
-- npm run etl / test / build が空実装でもエラーなく通る状態にする
+- pnpm etl / test / build が空実装でもエラーなく通る状態にする
 - scripts/etl/run.ts のエントリポイントを作成（中身はTODOでよい）
 
-完了条件: npm install 後、npm test と npm run build が成功すること。
+完了条件: pnpm install 後、pnpm test と pnpm build が成功すること。
 ```
 
 ## Session 2: ETL実装（Phase 0 の本体）
@@ -37,7 +37,7 @@ CLAUDE.md の「最重要の前提知識」を踏まえて、83V11（中学校�
    - 親が見つからない項目は flags: ["orphan"] を付けて収録（除外しない）
 6. 実行ログに件数サマリを出す（総件数 / flags別件数 / 教科別件数）
 
-完了条件: npm run etl で 83V11.json が生成され、総件数と教科の内訳が
+完了条件: pnpm etl で 83V11.json が生成され、総件数と教科の内訳が
 中学校の実データとして妥当であること。flags付き項目の一覧を報告して。
 ```
 
@@ -54,7 +54,7 @@ Session 2 のETLに対する vitest テストを書いて。
 - meta.tableId === "83V11"、meta.version === "1.1"
 - BOM・複数行フィールドが正しく処理されている（改行を含む text の件数 > 0）
 
-完了条件: npm test 全通過。
+完了条件: pnpm test 全通過。
 ```
 
 ## Session 4: コード割り当て表の反映
@@ -85,7 +85,7 @@ src/ に公開APIを実装して。docs/01-schema-draft.md の「npmパッケー
 - loadTable(tableId: string): CurriculumCodeTable
 
 README.md に Quick Start（インストール〜search の使用例）を追記。
-完了条件: 全APIにテストがあり npm test 通過、npm run build 成功。
+完了条件: 全APIにテストがあり pnpm test 通過、pnpm build 成功。
 ```
 
 ## Session 6: npm 公開準備
@@ -97,9 +97,9 @@ npm publish の準備をして。
 - README.md 仕上げ: バッジ、出典表記（CC BY 4.0 / 文部科学省）、
   「16桁の数字ではなく英数字」の注意書き、対応表の一覧（83V11のみ✅、他は予定）
 - CHANGELOG.md 作成
-- npm pack --dry-run で同梱物を確認し、data/normalized が含まれることを検証
+- pnpm publish --dry-run で同梱物を確認し、data/normalized が含まれることを検証
 
-完了条件: npm pack --dry-run の結果が妥当で、公開手順が README に書かれていること。
+完了条件: pnpm publish --dry-run の結果が妥当で、公開手順が README に書かれていること。
 ```
 
 ---
