@@ -1,0 +1,6 @@
+# ビルド成果物・生成物・ロックファイルは整形しない
+dist/
+coverage/
+pnpm-lock.yaml
+# data/ は原文データと ETL 生成物（整形すると出典との差分が生じる）
+data/
