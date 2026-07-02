@@ -20,7 +20,12 @@
 ```ts
 import { search, parseCode } from "shidoyoryo";
 
-search({ schoolType: "junior_high", subject: "数学", grade: 1, query: "負の数" });
+search({
+  schoolType: "junior_high",
+  subject: "数学",
+  grade: 1,
+  query: "負の数",
+});
 parseCode("8350213111100000");
 ```
 
