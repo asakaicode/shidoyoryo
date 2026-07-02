@@ -1,0 +1,31 @@
+{
+  "attribution": "出典: 文部科学省「教育データ標準」https://www.mext.go.jp/a_menu/other/data_00001.htm",
+  "codeAllocationTable": {
+    "description": "コード割り当て表（桁→意味の正式定義。ETL実装前に必読）",
+    "url": "https://www.mext.go.jp/content/000146149.xlsx"
+  },
+  "tables": [
+    {
+      "tableId": "83V11",
+      "title": "中学校学習指導要領（平成29年告示）コード表",
+      "csv": "https://www.mext.go.jp/content/20230901-mxt_syoto01-000010374_09.csv",
+      "priority": 1,
+      "note": "Phase 0 の対象。ヘッダは2行目、BOM付きUTF-8、引用符内改行あり"
+    },
+    {
+      "tableId": "82V12",
+      "title": "小学校学習指導要領（平成29年告示）コード表",
+      "csv": null,
+      "priority": 2,
+      "note": "URLは data_00001.htm から取得すること"
+    },
+    {
+      "tableId": "84V10",
+      "title": "高等学校学習指導要領（平成30年告示）コード表",
+      "csv": null,
+      "priority": 3,
+      "note": "URLは data_00001.htm から取得すること"
+    }
+  ],
+  "indexPage": "https://www.mext.go.jp/a_menu/other/data_00001.htm"
+}
