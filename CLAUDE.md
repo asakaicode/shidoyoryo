@@ -35,17 +35,21 @@ tests/         vitest
 
 ## フェーズ計画と完了条件
 
-- **Phase 0（今ここ）**: 83V11（中学校）のETL完成。`npm run etl` で `data/normalized/83V11.json` が生成され、全項目がスキーマ検証を通る
+- **Phase 0（今ここ）**: 83V11（中学校）のETL完成。`pnpm etl` で `data/normalized/83V11.json` が生成され、全項目がスキーマ検証を通る
 - **Phase 1**: parse/validate/search/getAncestors 実装＋テスト、npm publish
 - **Phase 2**: 問題生成デモ（別リポジトリ）
 - **Phase 3**: コード推定（問題文→コード候補）
 
 ## コーディング規約
 
+- パッケージマネージャは **pnpm**（`package.json` の `packageManager` で固定）。lockfile は `pnpm-lock.yaml` をコミットする
 - TypeScript strict。`any` 禁止（やむを得ない場合は理由コメント）
+- パスエイリアス: `~/*` = `src/*`、`@/*` = `tests/*`（tests/ と scripts/ から使用可）。**src/ 内は相対パスのみ**（tsc がエイリアスを書き換えず dist が壊れるため。ESLintで強制済み）
+- フォーマットは Prettier（デフォルト設定）。`pnpm format` で整形、CIでは `pnpm format:check`
 - ESM（`"type": "module"`）
 - テストは vitest。ETLは実CSVのスナップショット的な検証（件数・既知コードの存在・親子整合・flags件数）を必ず含める
-- コミットは Conventional Commits（feat: / fix: / docs: / test: / chore:）
+- 開発は main に直接コミットせず、**作業内容がブランチ名からわかる開発ブランチ**を切ってから行う（例: `feat/etl-83v11`、`build/setup-toolchain`。Angular の type をプレフィックスにする）
+- **作業単位ごとにコミット**する。コミットメッセージは**英語・Angular形式**（`type(scope): summary`。type: feat / fix / docs / style / refactor / perf / test / build / ci / chore）
 - 依存は最小限: papaparse（CSV）、必要なら xlsx（割り当て表の読み取りのみ）
 
 ## データの取り扱いルール
@@ -57,9 +61,11 @@ tests/         vitest
 ## よく使うコマンド
 
 ```bash
-npm run etl        # ETL実行（data/normalized を再生成）
-npm test           # vitest 一括実行
-npm run build      # tsc で dist 生成
+pnpm etl           # ETL実行（data/normalized を再生成）
+pnpm test          # vitest 一括実行
+pnpm build         # tsc で dist 生成
+pnpm lint          # ESLint（src / scripts / tests）
+pnpm format        # Prettier で整形
 ```
 
 ## 判断に迷ったら

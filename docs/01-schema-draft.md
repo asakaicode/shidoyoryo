@@ -15,11 +15,13 @@
 ## 2. ステップ2の結論：実データの構成
 
 ### 入手性
+
 - **CSV版が公式提供されている**（Excel版と並記）。ETLはCSVを正とし、Excelパースは不要。
 - 掲載ページ: 文部科学省 教育データ標準（data_00001.htm）。全10種のコード表（新旧告示 × 学校種）が同形式。
 - 中学校【83V11】CSV: `mext.go.jp/content/20230901-mxt_syoto01-000010374_09.csv`
 
 ### ファイル構造
+
 ```
 行1: 【83V11】中学校学習指導要領（平成29年告示）コード表　Ver 1.1   ← タイトル行
 行2: 教科等,No,学習指導要領テキスト,学習指導要領コード              ← ヘッダ
@@ -49,6 +51,7 @@
 ## 3. ステップ3: 正規化スキーマ（Draft）
 
 ### 設計方針
+
 - 原文を無加工で保持（`text`）し、派生情報（階層・パース結果）は別フィールドに分離
 - コード表バージョン（83V11等）をメタデータとして必ず保持し、将来の次期指導要領（1桁目「9」）にも同スキーマで対応
 - 桁の意味づけ（教科・学年等）は「パース結果」として持つが、未検証の桁は無理に意味づけしない
@@ -59,56 +62,58 @@
 /** コード表1ファイル分のデータセット */
 interface CurriculumCodeTable {
   meta: {
-    tableId: string;        // "83V11"
-    title: string;          // "中学校学習指導要領（平成29年告示）コード表"
-    version: string;        // "1.1"
-    revision: "7" | "8";    // 告示区分（1桁目）
+    tableId: string; // "83V11"
+    title: string; // "中学校学習指導要領（平成29年告示）コード表"
+    version: string; // "1.1"
+    revision: "7" | "8"; // 告示区分（1桁目）
     schoolType: SchoolType; // 2桁目から導出
-    sourceUrl: string;      // 取得元CSV URL
-    fetchedAt: string;      // ISO 8601
+    sourceUrl: string; // 取得元CSV URL
+    fetchedAt: string; // ISO 8601
     license: "CC-BY-4.0";
-    attribution: string;    // "出典: 文部科学省「教育データ標準」"
+    attribution: string; // "出典: 文部科学省「教育データ標準」"
   };
   items: CurriculumItem[];
 }
 
 interface CurriculumItem {
-  code: string;             // 16桁英数字（原文まま）
-  seq: number;              // No列（文書内出現順）
-  subjectLabel: string;     // 教科等列（"総則" | "国語" | "数学" | ...）
-  text: string;             // 学習指導要領テキスト（原文・改行保持）
-  textNormalized: string;   // 検索用正規化（ルビ除去・NFKC等）
-  depth: number;            // 有効桁長から導出した階層深さ
-  parentCode: string | null;// 導出した親コード（導出不能時null）
+  code: string; // 16桁英数字（原文まま）
+  seq: number; // No列（文書内出現順）
+  subjectLabel: string; // 教科等列（"総則" | "国語" | "数学" | ...）
+  text: string; // 学習指導要領テキスト（原文・改行保持）
+  textNormalized: string; // 検索用正規化（ルビ除去・NFKC等）
+  depth: number; // 有効桁長から導出した階層深さ
+  parentCode: string | null; // 導出した親コード（導出不能時null）
   parsed: {
-    revision: string;       // 1桁目
-    schoolType: string;     // 2桁目
-    subjectCode: string;    // 3桁目
-    subjectDetail: string;  // 4桁目（分野・科目・分類）
+    revision: string; // 1桁目
+    schoolType: string; // 2桁目
+    subjectCode: string; // 3桁目
+    subjectDetail: string; // 4桁目（分野・科目・分類）
     gradeCode: string | null; // 6桁目（学年。"B"=複数学年等の特殊値あり）
-    amendment: string;      // 16桁目（一部改正）
+    amendment: string; // 16桁目（一部改正）
   };
-  flags: string[];          // ["irregular-pattern", "special-char-code"] 等の検証フラグ
+  flags: string[]; // ["irregular-pattern", "special-char-code"] 等の検証フラグ
 }
 
 type SchoolType =
-  | "kindergarten"      // 1
-  | "elementary"        // 2
-  | "junior_high"       // 3
-  | "high_school"       // 4
-  | "special_kdg"       // 5
-  | "special_elem_jhs"  // 6
-  | "special_hs";       // B
+  | "kindergarten" // 1
+  | "elementary" // 2
+  | "junior_high" // 3
+  | "high_school" // 4
+  | "special_kdg" // 5
+  | "special_elem_jhs" // 6
+  | "special_hs"; // B
 ```
 
 ### 変換サンプル（実データより）
 
 入力CSV行:
+
 ```
 数学,616,(ｱ) 正の数と負の数の必要性と意味を理解すること。,8350213111100000
 ```
 
 出力JSON:
+
 ```json
 {
   "code": "8350213111100000",
@@ -140,7 +145,12 @@ import { parseCode, validateCode, search, getAncestors } from "shidoyoryo";
 parseCode("8350213111100000");
 // → { revision: "8", schoolType: "junior_high", subject: "math", grade: 1, ... }
 
-search({ schoolType: "junior_high", subject: "math", grade: 1, query: "負の数" });
+search({
+  schoolType: "junior_high",
+  subject: "math",
+  grade: 1,
+  query: "負の数",
+});
 // → CurriculumItem[]
 
 getAncestors("8350213111100000");

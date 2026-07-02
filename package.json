@@ -3,18 +3,44 @@
   "version": "0.0.0",
   "description": "文部科学省「学習指導要領コード」（教育データ標準）を開発者フレンドリーなJSONとAPIで扱うためのライブラリ / Japanese Courses of Study code (MEXT education data standard) parser, validator and search",
   "type": "module",
+  "packageManager": "pnpm@11.9.0",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "data/normalized"],
+  "files": [
+    "dist",
+    "data/normalized"
+  ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "etl": "tsx scripts/etl/run.ts",
-    "lint": "eslint src scripts"
+    "lint": "eslint src scripts tests",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
-  "keywords": ["学習指導要領", "学習指導要領コード", "教育データ標準", "MEXT", "curriculum", "japan", "education", "edtech", "GIGAスクール"],
+  "keywords": [
+    "学習指導要領",
+    "学習指導要領コード",
+    "教育データ標準",
+    "MEXT",
+    "curriculum",
+    "japan",
+    "education",
+    "edtech",
+    "GIGAスクール"
+  ],
   "license": "MIT",
-  "devDependencies": {},
-  "dependencies": {}
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.0.1",
+    "@types/papaparse": "^5.5.2",
+    "eslint": "^10.6.0",
+    "papaparse": "^5.5.4",
+    "prettier": "^3.9.4",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.62.1",
+    "vitest": "^4.1.9"
+  }
 }

@@ -1,0 +1,4 @@
+# pnpm は依存パッケージの build script をデフォルトでブロックする。
+# 許可するものだけをここに列挙する（esbuild は tsx / vitest が使用）。
+allowBuilds:
+  esbuild: true
