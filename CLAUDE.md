@@ -48,7 +48,7 @@ tests/         vitest
 - フォーマットは Prettier（デフォルト設定）。`pnpm format` で整形、CIでは `pnpm format:check`
 - ESM（`"type": "module"`）
 - テストは vitest。ETLは実CSVのスナップショット的な検証（件数・既知コードの存在・親子整合・flags件数）を必ず含める
-- 開発は main に直接コミットせず、**開発ブランチ**（develop）に切り替えてから行う
+- 開発は main に直接コミットせず、**作業内容がブランチ名からわかる開発ブランチ**を切ってから行う（例: `feat/etl-83v11`、`build/setup-toolchain`。Angular の type をプレフィックスにする）
 - **作業単位ごとにコミット**する。コミットメッセージは**英語・Angular形式**（`type(scope): summary`。type: feat / fix / docs / style / refactor / perf / test / build / ci / chore）
 - 依存は最小限: papaparse（CSV）、必要なら xlsx（割り当て表の読み取りのみ）
 
