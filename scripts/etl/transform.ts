@@ -38,33 +38,29 @@ export interface TransformOptions {
 }
 
 /** 検索用正規化: ルビ《…》除去 → NFKC → 前後空白除去（原文 text は無加工で別途保持） */
-export function normalizeText(text: string): string {
-  return text
+export const normalizeText = (text: string): string =>
+  text
     .replace(/《[^》]*》/g, "")
     .normalize("NFKC")
     .trim();
-}
 
 /**
  * 桁位置ベースの暫定パース。
  * TODO(Session 4): コード割り当て表（000146149.xlsx）の正式マッピングに置き換える。
  */
-export function parseCodeDigits(code: string): ParsedCode {
-  return {
-    revision: code.charAt(0),
-    schoolType: code.charAt(1),
-    subjectCode: code.charAt(2),
-    subjectDetail: code.charAt(3),
-    gradeCode:
-      code.charAt(5) !== "0" && code.charAt(5) !== "" ? code.charAt(5) : null,
-    amendment: code.charAt(15),
-  };
-}
+export const parseCodeDigits = (code: string): ParsedCode => ({
+  revision: code.charAt(0),
+  schoolType: code.charAt(1),
+  subjectCode: code.charAt(2),
+  subjectDetail: code.charAt(3),
+  gradeCode:
+    code.charAt(5) !== "0" && code.charAt(5) !== "" ? code.charAt(5) : null,
+  amendment: code.charAt(15),
+});
 
 /** 末尾ゼロを除いた有効プレフィックス */
-export function effectivePrefix(code: string): string {
-  return code.replace(/0+$/, "");
-}
+export const effectivePrefix = (code: string): string =>
+  code.replace(/0+$/, "");
 
 /**
  * 親コードの導出（有効プレフィックス方式）。
@@ -73,10 +69,10 @@ export function effectivePrefix(code: string): string {
  * （例: 数学 835… の親が 総則 8300… になる）を防ぐため。
  * 章・教科レベル（有効桁長 <= 3）はルートとして parentCode: null。
  */
-export function deriveParent(
+export const deriveParent = (
   code: string,
   codeSet: ReadonlySet<string>,
-): string | null {
+): string | null => {
   const eff = effectivePrefix(code);
   for (let len = eff.length - 1; len >= 3; len--) {
     const candidate = eff.slice(0, len).padEnd(16, "0");
@@ -85,7 +81,27 @@ export function deriveParent(
     }
   }
   return null;
-}
+};
+
+/** depth を親チェーンの長さから確定させる（ルート = 1） */
+const assignDepths = (items: CurriculumItem[]): void => {
+  const byCode = new Map(items.map((item) => [item.code, item]));
+  const resolve = (item: CurriculumItem, guard: number): number => {
+    if (item.depth > 0) {
+      return item.depth;
+    }
+    if (item.parentCode === null || guard > 16) {
+      item.depth = 1;
+      return 1;
+    }
+    const parent = byCode.get(item.parentCode);
+    item.depth = parent ? resolve(parent, guard + 1) + 1 : 1;
+    return item.depth;
+  };
+  for (const item of items) {
+    resolve(item, 0);
+  }
+};
 
 /** BOM付きCSVテキストを CurriculumCodeTable に変換する */
 export function transform(
@@ -196,24 +212,4 @@ export function transform(
     },
     items,
   };
-}
-
-/** depth を親チェーンの長さから確定させる（ルート = 1） */
-function assignDepths(items: CurriculumItem[]): void {
-  const byCode = new Map(items.map((item) => [item.code, item]));
-  const resolve = (item: CurriculumItem, guard: number): number => {
-    if (item.depth > 0) {
-      return item.depth;
-    }
-    if (item.parentCode === null || guard > 16) {
-      item.depth = 1;
-      return 1;
-    }
-    const parent = byCode.get(item.parentCode);
-    item.depth = parent ? resolve(parent, guard + 1) + 1 : 1;
-    return item.depth;
-  };
-  for (const item of items) {
-    resolve(item, 0);
-  }
 }
