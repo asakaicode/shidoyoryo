@@ -44,6 +44,7 @@ tests/         vitest
 
 - パッケージマネージャは **pnpm**（`package.json` の `packageManager` で固定）。lockfile は `pnpm-lock.yaml` をコミットする
 - TypeScript strict。`any` 禁止（やむを得ない場合は理由コメント）
+- 関数は特に理由のない限り `const` のアロー関数式で宣言する。モジュールの主要関数（公開API・エントリポイント相当）は `function` 宣言でも可
 - パスエイリアス: `~/*` = `src/*`、`@/*` = `tests/*`（tests/ と scripts/ から使用可）。**src/ 内は相対パスのみ**（tsc がエイリアスを書き換えず dist が壊れるため。ESLintで強制済み）
 - フォーマットは Prettier（デフォルト設定）。`pnpm format` で整形、CIでは `pnpm format:check`
 - ESM（`"type": "module"`）

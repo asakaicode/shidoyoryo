@@ -9,6 +9,8 @@ export default tseslint.config(
     rules: {
       // CLAUDE.md: `any` 禁止（やむを得ない場合は理由コメント + disable コメント）
       "@typescript-eslint/no-explicit-any": "error",
+      // 日本語コメント内の全角スペースは許容（コード・正規表現内は \u3000 を明示する）
+      "no-irregular-whitespace": ["error", { skipComments: true }],
       // 未実装スタブの引数は `_` プレフィックスで許容
       "@typescript-eslint/no-unused-vars": [
         "error",
