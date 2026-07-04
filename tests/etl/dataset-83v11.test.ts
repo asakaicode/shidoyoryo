@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { CODE_RE } from "~/parse.js";
 import type { CurriculumCodeTable } from "~/types.js";
-import { CODE_RE } from "../../scripts/etl/transform.js";
 
 /**
  * Snapshot-style verification of the committed dataset
@@ -51,6 +51,17 @@ describe("83V11 items", () => {
     expect(item?.textNormalized).toContain("正の数と負の数の必要性と意味");
     expect(item?.depth).toBe(8);
     expect(item?.parentCode).toBe("8350213111000000");
+    expect(item?.parsed).toEqual({
+      revision: "8",
+      schoolType: "3",
+      subjectCode: "5",
+      subjectDetail: "0",
+      sectionCode: "2",
+      gradeCode: "1",
+      contentCode: "3",
+      detailCode: "11110000",
+      amendment: "0",
+    });
   });
 
   it("contains the known letter-bearing codes", () => {
@@ -76,11 +87,9 @@ describe("83V11 items", () => {
     expect(unflaggedInvalid).toEqual([]);
   });
 
-  it("has exactly one flagged item (the lowercase chapter heading)", () => {
+  it("has no flagged items (all digits within allocation-table domains)", () => {
     const flagged = table.items.filter((i) => i.flags.length > 0);
-    expect(flagged).toHaveLength(1);
-    expect(flagged[0]?.code).toBe("83n0000000000000");
-    expect(flagged[0]?.flags).toEqual(["special-char-code"]);
+    expect(flagged).toEqual([]);
   });
 });
 

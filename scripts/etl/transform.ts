@@ -1,13 +1,19 @@
 import Papa from "papaparse";
+import {
+  AMENDMENT_LABELS,
+  CONTENT_LABELS,
+  GRADE_LABELS,
+  REVISION_LABELS,
+  SCHOOL_TYPE_LABELS,
+  SECTION_LABELS,
+  SUBJECT_LABELS,
+} from "~/allocation.js";
+import { CODE_RE, parseCodeLenient } from "~/parse.js";
 import type {
   CurriculumCodeTable,
   CurriculumItem,
-  ParsedCode,
   SchoolType,
 } from "~/types.js";
-
-/** コード形式の起点となる正規表現（許容文字集合の確定はコード割り当て表照合後） */
-export const CODE_RE = /^[0-9A-Za-z]{16}$/;
 
 /** タイトル行（1行目）: 例「【83V11】中学校学習指導要領（平成29年告示）コード表　Ver 1.1」 */
 const TITLE_RE =
@@ -45,18 +51,26 @@ export const normalizeText = (text: string): string =>
     .trim();
 
 /**
- * 桁位置ベースの暫定パース。
- * TODO(Session 4): コード割り当て表（000146149.xlsx）の正式マッピングに置き換える。
+ * 各桁の値が割り当て表の定義域に含まれるか検証し、外れた桁の flag を返す。
+ * 第4桁（学校種×教科に依存）と第8〜15桁（自由な列挙）は値単体では検証しない。
+ * 詳細は docs/02-digit-mapping.md。
  */
-export const parseCodeDigits = (code: string): ParsedCode => ({
-  revision: code.charAt(0),
-  schoolType: code.charAt(1),
-  subjectCode: code.charAt(2),
-  subjectDetail: code.charAt(3),
-  gradeCode:
-    code.charAt(5) !== "0" && code.charAt(5) !== "" ? code.charAt(5) : null,
-  amendment: code.charAt(15),
-});
+export const validateDigits = (code: string): string[] => {
+  const digitChecks: ReadonlyArray<
+    [string, Readonly<Record<string, string>>, string]
+  > = [
+    [code.charAt(0), REVISION_LABELS, "unknown-revision"],
+    [code.charAt(1), SCHOOL_TYPE_LABELS, "unknown-school-type"],
+    [code.charAt(2), SUBJECT_LABELS, "unknown-subject"],
+    [code.charAt(4), SECTION_LABELS, "unknown-section"],
+    [code.charAt(5), GRADE_LABELS, "unknown-grade"],
+    [code.charAt(6), CONTENT_LABELS, "unknown-content"],
+    [code.charAt(15), AMENDMENT_LABELS, "unknown-amendment"],
+  ];
+  return digitChecks
+    .filter(([value, labels]) => !(value in labels))
+    .map(([, , flag]) => flag);
+};
 
 /** 末尾ゼロを除いた有効プレフィックス */
 export const effectivePrefix = (code: string): string =>
@@ -158,10 +172,8 @@ export function transform(
     const validFormat = CODE_RE.test(code);
     if (!validFormat) {
       flags.push("invalid-code-format");
-    }
-    // 小文字を含むコードは特殊値の可能性（例: 章見出し 83n…。割り当て表で要確認）
-    if (validFormat && /[a-z]/.test(code)) {
-      flags.push("special-char-code");
+    } else {
+      flags.push(...validateDigits(code));
     }
     if (seen.has(code)) {
       flags.push("duplicate-code");
@@ -191,7 +203,7 @@ export function transform(
       textNormalized: normalizeText(text),
       depth: 0, // 後段で親チェーンから確定させる
       parentCode,
-      parsed: parseCodeDigits(code),
+      parsed: parseCodeLenient(code),
       flags,
     });
   }
