@@ -61,18 +61,28 @@ export interface CurriculumItem {
   flags: string[];
 }
 
+/**
+ * 16桁コードの構造化結果。桁割りはコード割り当て表（docs/02-digit-mapping.md）準拠。
+ * 各フィールドは生の桁値。意味ラベルは src/allocation.ts の *_LABELS を参照。
+ */
 export interface ParsedCode {
-  /** 1桁目: 告示区分 */
+  /** 1桁目: 告示時期（"8" = 平成29〜31年告示） */
   revision: string;
-  /** 2桁目: 学校種 */
+  /** 2桁目: 学校種別（17区分。"3" = 中学校） */
   schoolType: string;
-  /** 3桁目: 教科 */
+  /** 3桁目: 教科。数字・大文字・小文字の52区分（"n" = 各教科（共通）等） */
   subjectCode: string;
-  /** 4桁目: 分野・科目・分類 */
+  /** 4桁目: 分野・科目・分類。"0" = 区分なし。値の意味は学校種×教科に依存 */
   subjectDetail: string;
-  /** 6桁目: 学年・段階。"B" = 複数学年（例: 第2学年及び第3学年）等の特殊値あり */
+  /** 5桁目: 目標・内容の取扱い等（大項目）。"2" = 目標及び内容 等 */
+  sectionCode: string;
+  /** 6桁目: 学年・段階。"0"（全学年適用）は null。"B" = 第2学年及び第3学年 等 */
   gradeCode: string | null;
-  /** 16桁目: 一部改正 */
+  /** 7桁目: 目標・内容・内取。"3" = 内容 等 */
+  contentCode: string;
+  /** 8〜15桁目: 細目（8文字。上位階層から順に割り当て） */
+  detailCode: string;
+  /** 16桁目: 一部改正（"0" = なし） */
   amendment: string;
 }
 
