@@ -3,8 +3,8 @@ import {
   deriveParent,
   effectivePrefix,
   normalizeText,
-  parseCodeDigits,
   transform,
+  validateDigits,
 } from "../../scripts/etl/transform.js";
 
 const OPTS = {
@@ -43,20 +43,22 @@ describe("effectivePrefix", () => {
   });
 });
 
-describe("parseCodeDigits", () => {
-  it("extracts positional digits", () => {
-    expect(parseCodeDigits("8350213111100000")).toEqual({
-      revision: "8",
-      schoolType: "3",
-      subjectCode: "5",
-      subjectDetail: "0",
-      gradeCode: "1",
-      amendment: "0",
-    });
+describe("validateDigits", () => {
+  it("returns no flags for a fully valid code", () => {
+    expect(validateDigits("8350213111100000")).toEqual([]);
+    expect(validateDigits("83n0000000000000")).toEqual([]);
   });
 
-  it("returns null gradeCode when the grade digit is 0", () => {
-    expect(parseCodeDigits("83A0000000000000").gradeCode).toBeNull();
+  it("names each digit outside the allocation-table domain", () => {
+    expect(validateDigits("9Zy0W89000000005")).toEqual([
+      "unknown-revision",
+      "unknown-school-type",
+      "unknown-subject",
+      "unknown-section",
+      "unknown-grade",
+      "unknown-content",
+      "unknown-amendment",
+    ]);
   });
 });
 
@@ -143,12 +145,18 @@ describe("transform", () => {
     expect(table.items[1]?.flags).toContain("duplicate-code");
   });
 
-  it("flags lowercase codes as special-char-code", () => {
+  it("does not flag official lowercase subject codes (n = 各教科（共通）)", () => {
     const table = transform(
       csvWith("各教科,1,第２章　各教科,83n0000000000000"),
       OPTS,
     );
-    expect(table.items[0]?.flags).toContain("special-char-code");
+    expect(table.items[0]?.flags).toEqual([]);
+  });
+
+  it("flags digit values outside the allocation table", () => {
+    const table = transform(csvWith("総則,1,テキスト,83000P0000000009"), OPTS);
+    expect(table.items[0]?.flags).toContain("unknown-grade");
+    expect(table.items[0]?.flags).toContain("unknown-amendment");
   });
 
   it("flags deep items without any ancestor as orphan (roots are not orphans)", () => {

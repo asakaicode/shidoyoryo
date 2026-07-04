@@ -36,7 +36,7 @@
 
 1. **コードは「16桁の数字」ではなく16桁の英数字**。実データに英字が含まれる:
    - `83A0000000000000`（美術: 教科コードにA）
-   - `83212A3100000000`（社会・地理的分野: 分野コードにA）
+   - `83212A3100000000`（社会・地理的分野: **第6桁の学年コードにA**＝第1学年及び第2学年。分野は第4桁の`1`。当初「分野コードにA」と誤記していたが割り当て表照合で訂正）
    - `83802B3100000000`（音楽「第2学年及び第3学年」: 学年コードにB）
    - `83n0000000000000`（「第2章 各教科」見出し: **小文字n**。特定教科に属さない章見出しの特殊値と推測。要確認）
    - バリデーション正規表現は `^[0-9A-Za-z]{16}$` を起点に、割り当て表で許容文字集合を確定させる
@@ -86,14 +86,18 @@ interface CurriculumItem {
   depth: number; // 有効桁長から導出した階層深さ
   parentCode: string | null; // 導出した親コード（導出不能時null）
   parsed: {
-    revision: string; // 1桁目
-    schoolType: string; // 2桁目
-    subjectCode: string; // 3桁目
+    // 桁割りはコード割り当て表準拠（docs/02-digit-mapping.md）。値→意味は src/allocation.ts
+    revision: string; // 1桁目（告示時期）
+    schoolType: string; // 2桁目（学校種別・17区分）
+    subjectCode: string; // 3桁目（教科・52区分。小文字含む）
     subjectDetail: string; // 4桁目（分野・科目・分類）
-    gradeCode: string | null; // 6桁目（学年。"B"=複数学年等の特殊値あり）
+    sectionCode: string; // 5桁目（目標・内容の取扱い等（大項目））
+    gradeCode: string | null; // 6桁目（学年・段階。"0"=全学年適用 は null）
+    contentCode: string; // 7桁目（目標・内容・内取）
+    detailCode: string; // 8〜15桁目（細目・8文字）
     amendment: string; // 16桁目（一部改正）
   };
-  flags: string[]; // ["irregular-pattern", "special-char-code"] 等の検証フラグ
+  flags: string[]; // ["unknown-grade", "orphan"] 等の検証フラグ（docs/02-digit-mapping.md 参照）
 }
 
 type SchoolType =
@@ -130,7 +134,10 @@ type SchoolType =
     "schoolType": "3",
     "subjectCode": "5",
     "subjectDetail": "0",
+    "sectionCode": "2",
     "gradeCode": "1",
+    "contentCode": "3",
+    "detailCode": "11110000",
     "amendment": "0"
   },
   "flags": []
@@ -161,9 +168,9 @@ getAncestors("8350213111100000");
 
 ## 4. 残TODO（Phase 0着手時）
 
-1. コード割り当て表（000146149.xlsx）を取得し、桁→意味の正式マッピングを`parsed`実装に反映
-2. `83n…`（小文字n）と数学2年目標等の不規則パターンの扱いを決定（割り当て表照合 → 不明なら`flags`で明示しつつ収録）
-3. ETL実装（papaparse + BOM除去 + タイトル行からメタ抽出）、vitestでコード形式・親子整合の検証テスト
+1. ~~コード割り当て表（000146149.xlsx）を取得し、桁→意味の正式マッピングを`parsed`実装に反映~~ → **完了**: `docs/02-digit-mapping.md` / `src/allocation.ts`
+2. ~~`83n…`（小文字n）と数学2年目標等の不規則パターンの扱いを決定~~ → **完了**: `n`は正式コード「各教科（共通）」、数学2年は割り当て表で説明できない採番不整合として原データのまま収録（docs/02の検証結果参照）
+3. ~~ETL実装（papaparse + BOM除去 + タイトル行からメタ抽出）、vitestでコード形式・親子整合の検証テスト~~ → **完了**
 4. まず83V11のみでリポジトリ公開 → 他9表へ横展開
 
 ---
